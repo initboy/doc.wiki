@@ -3,6 +3,13 @@
 ## 1. 认知
 - [学了有什么用？][why0]
 
+- [《Python学习方法交流》][kz1]
+- [《程序结构》][kz2]
+- [《循环之break、continue、exit》][kz3]
+- [《学习编程，先懂点编程思维》][kz4]
+- [《那些年我们遇到的报错》][kz5]  
+- [《函数式编程》][kz6] 
+
 ## 2. 基础
 - [第0-9关笔记][bj0-9]
 - [第0-9关复习资料][fx0-9]
@@ -12,15 +19,14 @@
 - [《第13关、中国人和广东人》][fx13]
 - [《第14关  项目分析》][fx14]
 
-
-
-
-
-
-
-
-
+---
 [why0]:https://shimo.im/docs/KhGXkdjHvJyp6tvp/
+[kz1]:https://shimo.im/docs/xuC9Ytb3Bm4QmYD2/
+[kz2]:https://shimo.im/docs/2H8nhaCqZSY7EW2B/read
+[kz3]:https://shimo.im/docs/V9YdyBPZwLoVPwe4/
+[kz4]:https://shimo.im/docs/Cr6DThy8WkdkgTqV/
+[kz5]:https://shimo.im/docs/eyTFT6cZL68IhU6z/
+[kz6]:https://shimo.im/docs/lpfuCmmngKAOTuBU/
 [bj0-9]:https://shimo.im/docs/wqCCQkj9k9KK8cYV/read
 [fx0-9]:https://shimo.im/docs/j3QYh98DDX9HDv36/
 [fx10]:https://shimo.im/docs/spLU4wWvf1cBxyPv/
