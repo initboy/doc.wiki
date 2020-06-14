@@ -4,7 +4,8 @@
 > Handler , Message , MessageQueue , Looper
 
 ## 2. 屏幕适配
-> layout 文件根布局，重写 onMessure 宽高等比缩放子view的LayoutParams
+> layout 文件根布局，重写 onMessure 宽高等比缩放子view的LayoutParams:whidth,height,margin  
+重写onLayout 等比 padding
 
 ## 3. LeakCanary
 > 依赖即可用，mergeManifest 注册ContentProvider,onCreate先于Application的onCreate  
@@ -13,13 +14,14 @@
 > ReferenceQueue的使用  
 
 ## 4. MVVM
-> 耗内存 维护方便
+> 优点：维护方便  
+缺点：耗内存  
 
 ## 5. 网络
 > 类型：单双工，半双工，全双工  
 > 协议：http,https SSL  
 > 加密：对称，非对称 CA 中间人 pin-set   
-> DNS污染：手动设置DNS  
+> DNS污染：手动设置DNS UnkownHostException   
 
 ## 6. 进程保活
 > 账户同步拉活  
