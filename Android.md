@@ -27,3 +27,6 @@
 > 账户同步拉活  
 > JobService 5s
 
+## 7. AspectJ
+> 面向切口编程
+
