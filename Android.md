@@ -30,3 +30,8 @@
 ## 7. AspectJ
 > 面向切口编程
 
+## 8. MVP + Jetpack
+> BaseActivit<T presenter, V view>  
+presenter observable  view boserver  
+activity implements LifecycleOwner   
+getLifecycle().addObserver(presenter)  
