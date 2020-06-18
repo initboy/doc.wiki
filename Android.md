@@ -27,11 +27,19 @@
 > 账户同步拉活  
 > JobService 5s
 
-## 7. AspectJ
-> 面向切口编程
+## 7. 万能的权限架构
+> startPermissonActivity
+> AspectJ  
+面向切口编程
 
 ## 8. MVP + Jetpack
 > BaseActivit<T presenter, V view>  
 presenter observable  view boserver  
 activity implements LifecycleOwner   
 getLifecycle().addObserver(presenter)  
+
+## 9. 设计模式
+> 门面模式：封装SDK
+> 代理模式：抽象接口，接口程序（包含真实对象），实现接口的真实对象。
+
+
