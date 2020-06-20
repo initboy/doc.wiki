@@ -46,4 +46,18 @@ getLifecycle().addObserver(presenter)
 > 门面模式：封装SDK
 > 代理模式：抽象接口，接口程序（包含真实对象），实现接口的真实对象。
 
+## 10. Binder
+> 进程间的通信机制  
+Binder -> /dev/Binder驱动
+Binder.java -> IBinder的实现：具备跨进程的能力  
+getprop dalvik.vm.heapsize 查询进程分配的内存
+优点：防止OOM,隔离作用  
 
+> Linux 一切皆文件  
+Linux 的通信机制：Socket,共享内存，管道，命名管道  
+内存划分：用户空间（隔离），内核空间（共享）  
+寻址空间：0-47位，48-63位为0是用户空间，为1为内核空间
+
+> 数据发送方->copy_form_user 内核地址空间-> 物理空间<- mmap数据接收方：进程地址空间  
+APT -> AIDL 工具生成代码
+通信：接收，发送
