@@ -61,3 +61,9 @@ Linux 的通信机制：Socket,共享内存，管道，命名管道
 > 数据发送方->copy_form_user 内核地址空间-> 物理空间<- mmap数据接收方：进程地址空间  
 APT -> AIDL 工具生成代码
 通信：接收，发送
+
+## 11. Webview 
+> 独立module,组件化
+
+> webview 包含WebChromeClient ，WebviewClient,WebviewSetting,JavascriptInterface  
+命令模式
