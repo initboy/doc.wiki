@@ -19,7 +19,7 @@
 - [《第13关、中国人和广东人》][fx13]
 - [《第14关  项目分析》][fx14]
 
-## 3. LeetCode 练习
+## [3. LeetCode 练习][LeetCode]
 
 
 ---
@@ -37,4 +37,5 @@
 [fx12]:https://shimo.im/docs/5KmO6Z70xuoMzRsW/
 [fx13]:https://shimo.im/docs/PMtbwS49wIgUQSj7/
 [fx14]:https://shimo.im/docs/FPb9fCc78tAI0C2G/
+[LeetCode]:https://github.com/initboy/doc/blob/master/LeetCode.md
 
