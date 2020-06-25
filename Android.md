@@ -67,3 +67,6 @@ APT -> AIDL 工具生成代码
 
 > webview 包含WebChromeClient ，WebviewClient,WebviewSetting,JavascriptInterface  
 命令模式
+
+## 12. loC 与DI 依赖注入
+> Java 注解 与动态代理
