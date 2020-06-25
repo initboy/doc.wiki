@@ -9,7 +9,7 @@
 - [《学习编程，先懂点编程思维》][kz4]
 - [《那些年我们遇到的报错》][kz5]  
 - [《函数式编程》][kz6] 
-
+- [搭建开发环境][env]
 ## 2. 基础
 - [第0-9关笔记][bj0-9]
 - [第0-9关复习资料][fx0-9]
@@ -23,6 +23,7 @@
 
 
 ---
+[env]:https://github.com/initboy/doc/blob/master/Win10Python3%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA.md
 [why0]:https://shimo.im/docs/KhGXkdjHvJyp6tvp/
 [kz1]:https://shimo.im/docs/xuC9Ytb3Bm4QmYD2/
 [kz2]:https://shimo.im/docs/2H8nhaCqZSY7EW2B/read
