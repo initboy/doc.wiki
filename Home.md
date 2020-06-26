@@ -12,4 +12,4 @@
 [kotlin]:https://github.com/initboy/doc/wiki/Kotlin
 [android]:https://github.com/initboy/doc/wiki/Android
 [python]:https://github.com/initboy/doc/wiki/Python
-[ui]:https://github.com/initboy/doc/wiki/UI%E7%BE%8E%E5%B7%A5
+[ui]:https://github.com/initboy/doc/wiki/UI
