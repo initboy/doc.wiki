@@ -21,7 +21,7 @@
 
 ## 3. [LeetCode 练习][LeetCode]
 
-## 4. [Python免费视频课][vedio]
+## 4. [Python免费视频课][video]
 
 
 ---
