@@ -235,10 +235,164 @@ fun main() {
     }
 }
 ```
+> 标签
+
+``` kotlin
+package com.abala.kt
+
+class Study {
+    var v = "Hello"
+    fun show() {
+        println(v)
+        println(this.v)
+        //类名是一个标签
+        println(this@Study.v)
+    }
+}
+
+fun main() {
+    //标签名后加@可以锚定内部循环跳出的位置
+    R10@ for (x in 1..3) {
+        for (y in 1..9) {
+            if (x * y > 10) {
+                println("x = $x , y = $y")
+                break@R10
+            }
+        }
+    }
+}
+```
+> 循环
+
+``` koltin
+fun main() {
+    val array = arrayOf("a", "b", "c")
+    //迭代
+    array.forEach {
+        println(it)
+    }
+    //更改元素别名
+    array.forEach { v ->
+        print(v)
+    }
+    //打印下标及元素
+    for (i in array.indices) {
+        println("index = $i , value = ${array[i]}")
+    }
+}
+```
+
+> 类与对象
+
+``` kotlin
+//空类
+package com.abala.kt
+
+//默认是public
+class Empty
+
+//构造函数
+package com.abala.kt
+
+//加上open关键字，允许其它类继承
+open class Student(name: String)//主构造函数
+{
+    constructor(id: String, name: String) : this(name)//次构造函数
+    constructor() : this("NULL")
+}
+
+//继承
+package com.abala.kt
+
+//继承父类或实现接口，用：代替，子类的构造参数传到父类，继承的父类必须有构造函数
+class VipStudent(name: String) : Student(name) {
+    //成员变量必须初始化
+    val age: Int = 12
+
+    //不初始化，可以使用 lateinit 懒加载
+    lateinit var sex: String
+}
+```
+> 抽象类与接口
+
+``` kotlin
+
+package com.abala.kt
+
+//接口默认是open的
+interface IStudent {
+    fun onStudy(session: String): Boolean
+}
+
+package com.abala.kt
+
+interface IExam {
+    fun onExam(): Long
+}
+
+package com.abala.kt
+
+//抽象类默认也是open的，接口不需要构造函数
+abstract class AbsStudent : IStudent {
+    abstract fun getTeacher(): String
+}
+
+package com.abala.kt
+
+//已经继承类，实现其它1个或多个接口用,隔开
+class CommonStudent : AbsStudent(), IExam {
+
+    override fun getTeacher(): String {
+        return "Abala"
+    }
+
+    override fun onStudy(session: String): Boolean {
+        return true
+    }
+
+    override fun onExam(): Long {
+        return System.currentTimeMillis()
+    }
+}
+```
+
+> 数据类与单例
+
+``` kotlin
+
+package com.abala.kt
+
+//相当于单例，只实例化一次
+object Singleton {
+    fun show() {
+        println("Hello,Singleton.")
+    }
+}
+
+
+package com.abala.kt
+
+//转换成Java中实体类，自动生成set get equals toString copy 构造函数
+data class Bean(val id: Int, val name: String)
+
+fun main() {
+    val bean = Bean(1, "Abala")
+    //copy对象的属性，_表示不接收这个属性
+    val (_, copyName) = bean.copy()
+    println(copyName)
+    Singleton.show()
+}
+
+```
 
 [回到目录](#目录)
+
 ## 2、Retrofit网络模型
+
+
 [回到目录](#目录)
+
+
 ## 3、登录与注册
 [回到目录](#目录)
 ## 4、收藏
