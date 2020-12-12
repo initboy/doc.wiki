@@ -163,6 +163,79 @@ fun main() {
 }
 ```
 
+> 比较对象
+``` kotlin
+fun main() {
+    val v1: String? = "Abala"
+    val v2: String? = "Abala"
+    //==比较对象，相当Java的equals方法
+    println(v1 == v2)
+    //===比较两个对象的地址
+    val v3: Int? = 128
+    val v4: Int? = 128
+    println(v3 === v4) //false v3 v4 =128 true
+}
+```
+> 数组定义
+``` kotlin
+fun main() {
+    //自动推导数组元素类型
+    val array = arrayOf(1, 2, 3)
+    println(array.contentToString())
+    //定义数组长度，元素类型，元素初始化,v从0自增
+    val arr = Array(3) { v: Int -> v + 10 }
+    println(arr.contentToString())
+}
+```
+
+> 判断
+``` kotlin
+fun main() {
+    val v1 = 1
+    val v2 = 2
+    //条件
+    var max = if (v1 > v2) v1 else v2
+    //条件判断中{}块中可以加其它逻辑
+    max = if (v1 > v2) {
+        //TODO
+        println("v1 > v2")
+        v1
+    } else {
+        println("v1 < v2")
+        v2
+    }
+    println("max = $max")
+
+    //when 支持多种判断条件
+    var condition = 3
+    when (condition) {
+        1 -> println("condition 1")
+        2, 3 -> println("condition 2 or 3")
+        in 4..6 -> print("condition 4..6")
+        else -> println("other condition")
+    }
+    //接受when条件返回值，接受每个条件{}最后一行的值，可以自行推导返回类型，如果条件返回类型不同，则为接受为Any，有null则为Any?
+    val result = when (condition) {
+        1 -> {
+            println("condition 1")
+            "N1"
+        }
+        2, 3 -> {
+            println("condition 2 or 3")
+            "N2"
+        }
+        in 4..6 -> {
+            print("condition 4..6")
+            "N3"
+        }
+        else -> {
+            println("other condition")
+            null
+        }
+    }
+}
+```
+
 [回到目录](#目录)
 ## 2、Retrofit网络模型
 [回到目录](#目录)
