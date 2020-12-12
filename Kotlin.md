@@ -7,6 +7,162 @@
 * [6、博客](#6博客)
 
 ## 1、Kotlin基础
+> Kotlin 是一门静态语言，变量的类型在编译期就定了。
+
+``` kotlin
+package com.abala.kt
+
+class Study {
+    var varValue: String = "var"//可变，可读可写
+    val valValue: String = "val"//不可变，可读不可写
+    var autoType = "auto"//类型推导
+}
+```
+> 选中Kotlin的类 -> Tools -> Kotlin -> Show Kotlin Bytecode -> Decompile ,可以看到转换后的Java文件。
+``` java
+
+package com.abala.kt;
+
+import kotlin.Metadata;
+import kotlin.jvm.internal.Intrinsics;
+import org.jetbrains.annotations.NotNull;
+
+@Metadata(
+   mv = {1, 1, 16},
+   bv = {1, 0, 3},
+   k = 1,
+   d1 = {"\u0000\u0014\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0002\n\u0002\u0010\u000e\n\u0002\b\n\u0018\u00002\u00020\u0001B\u0005¢\u0006\u0002\u0010\u0002R\u001a\u0010\u0003\u001a\u00020\u0004X\u0086\u000e¢\u0006\u000e\n\u0000\u001a\u0004\b\u0005\u0010\u0006\"\u0004\b\u0007\u0010\bR\u0014\u0010\t\u001a\u00020\u0004X\u0086D¢\u0006\b\n\u0000\u001a\u0004\b\n\u0010\u0006R\u001a\u0010\u000b\u001a\u00020\u0004X\u0086\u000e¢\u0006\u000e\n\u0000\u001a\u0004\b\f\u0010\u0006\"\u0004\b\r\u0010\b¨\u0006\u000e"},
+   d2 = {"Lcom/abala/kt/Study;", "", "()V", "autoType", "", "getAutoType", "()Ljava/lang/String;", "setAutoType", "(Ljava/lang/String;)V", "valValue", "getValValue", "varValue", "getVarValue", "setVarValue", "app_debug"}
+)
+public final class Study {
+   @NotNull
+   private String varValue = "var";
+   @NotNull
+   private final String valValue = "val";
+   @NotNull
+   private String autoType = "auto";
+
+   @NotNull
+   public final String getVarValue() {
+      return this.varValue;
+   }
+
+   public final void setVarValue(@NotNull String var1) {
+      Intrinsics.checkParameterIsNotNull(var1, "<set-?>");
+      this.varValue = var1;
+   }
+
+   @NotNull
+   public final String getValValue() {
+      return this.valValue;
+   }
+
+   @NotNull
+   public final String getAutoType() {
+      return this.autoType;
+   }
+
+   public final void setAutoType(@NotNull String var1) {
+      Intrinsics.checkParameterIsNotNull(var1, "<set-?>");
+      this.autoType = var1;
+   }
+}
+
+```
+> 函数
+``` kotlin
+
+    //标准定义函数
+    fun add(a: Int, b: Int): Int {
+        return a + b
+    }
+
+    //自动推导定义函数
+    fun auto(a: Int, b: Int) = a + b
+
+    // lambda 表达式函数
+    val add: (Int, Int) -> Int = { a, b -> a + b }
+
+    //可变参数
+    fun vararg(vararg arg: Int) {
+        println(arg.size)
+    }
+```
+> 字符串模板
+
+``` kotlin
+fun main() {
+    val name = "Abala"
+    val age = 18
+    //字符串拼接
+    println("name = $name , age = $age ")
+    //多行文本换行
+    val multiLine = """
+        第一行，
+        第二行，
+        第三行
+    """.trimIndent()
+    println(multiLine)
+    val trimMargin = """
+        #第1行，
+        #第2行
+    """.trimMargin("#")
+    println(trimMargin)
+    //$符号冲突
+    println("${'$'}8.88")
+}
+
+```
+
+> null检查
+``` kotlin
+fun main() {
+    //类型后加？,声明变量可以为空r
+    var name: String? = null
+    //变量调用时加?.表示判空，后面函数不执行，返回null
+    println(name?.length)
+    //?:后面执行变量为null执行的逻辑
+    val len = name?.length ?: 0
+    println(len)
+    //变量调用时加!!.表示不判空，后面的函数会执行，变量为null时会报空指针异常，慎用。
+    println(name!!.length)
+}
+
+//函数返回值加？表示允许返回null值
+fun method(name: String): Int? {
+    if (name == "Abala") {
+        return 1
+    } else {
+        return null
+    }
+}
+```
+> in 区间
+``` kotlin
+fun main() {
+    // 从小到大 .. ,包含首尾元素
+    for (i in 1..6) {
+        println(i)
+    }
+    // 从大到小 downTo
+    for (i in 6 downTo 1) {
+        println(i)
+    }
+    // in 做包含判断
+    val status = 200
+    val result = status in 1..1000
+    println(result)
+    // step 指定步长
+    for (i in 1..6 step 2) {
+        println(i)
+    }
+    // until 不包含尾元素
+    for (i in 1 until 6) {
+        println(i)
+    }
+}
+```
+
 [回到目录](#目录)
 ## 2、Retrofit网络模型
 [回到目录](#目录)
