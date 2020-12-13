@@ -389,6 +389,40 @@ fun main() {
 
 ## 2、Retrofit网络模型
 
+> 添加需要的依赖
+``` groovy
+    //app 目录下的build.gradle dependencies
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.3.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.3.2'
+
+    implementation 'com.facebook.stetho:stetho:1.4.2'
+    implementation 'com.facebook.stetho:stetho-okhttp3:1.4.2'
+
+
+    implementation(["com.squareup.okhttp3:logging-interceptor:$okhttp_version",
+                    "com.squareup.retrofit2:retrofit:$retrofit2_version",
+                    "com.squareup.retrofit2:adapter-rxjava2:$retrofit2_version",
+                    "com.squareup.retrofit2:converter-gson:$retrofit2_version"])
+
+    implementation(["io.reactivex.rxjava2:rxandroid:$rxandroid_version",
+                    "io.reactivex.rxjava2:rxjava:$rxjava_version"])
+
+    implementation(["com.trello.rxlifecycle2:rxlifecycle-kotlin:$rxlifecycle_version",
+                    "com.trello.rxlifecycle2:rxlifecycle-components:$rxlifecycle_version"])
+
+    implementation 'com.github.bumptech.glide:glide:4.11.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
+
+    implementation 'androidx.room:room-runtime:2.2.5'
+    annotationProcessor 'androidx.room:room-compiler:2.2.5'
+    kapt "androidx.room:room-compiler:2.2.5"
+    //项目根目录下gradle.properties 添加依赖的版本号
+    retrofit2_version=2.3.0
+    okhttp_version=3.9.0
+    rxjava_version=2.1.3
+    rxandroid_version=2.0.1
+    rxlifecycle_version=2.2.0
+```
 
 [回到目录](#目录)
 
