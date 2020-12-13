@@ -173,7 +173,7 @@ fun main() {
     //===比较两个对象的地址
     val v3: Int? = 128
     val v4: Int? = 128
-    println(v3 === v4) //false v3 v4 =128 true
+    println(v3 === v4) //false v3 v4 =127 true
 }
 ```
 > 数组定义
