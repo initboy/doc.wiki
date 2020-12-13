@@ -400,10 +400,12 @@ fun main() {
 ## 5、首页
 [回到目录](#目录)
 ## 6、博客
-> 1. [Kotlin关键字与操作符][1]
+* 1. [Kotlin关键字与操作符][1]
+* 2. [Koltin使用入门Google官方][2]
 
 
 
 [回到目录](#目录)
 ---
 [1]:https://blog.csdn.net/xfhy_/article/details/79153251
+[2]:https://developer.android.google.cn/kotlin/add-kotlin
