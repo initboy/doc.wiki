@@ -391,6 +391,8 @@ fun main() {
 
 > 添加需要的依赖
 ``` groovy
+    //添加
+    apply plugin: 'kotlin-kapt'
     //app 目录下的build.gradle dependencies
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.3.2'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.3.2'
