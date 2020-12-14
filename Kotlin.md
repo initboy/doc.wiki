@@ -388,6 +388,7 @@ fun main() {
 [回到目录](#目录)
 
 ## 2、Retrofit网络模型
+> 使用Retrofit,RxJava,OkHttp实现一个简单的网络模型。
 
 > 添加需要的依赖
 ``` groovy
@@ -425,11 +426,171 @@ fun main() {
     rxandroid_version=2.0.1
     rxlifecycle_version=2.2.0
 ```
+> 首先，抽象出与服务端通信的API接口。
+``` kotlin
+package com.abala.kt.api
+
+import com.abala.kt.entity.LoginResult
+import com.abala.kt.entity.LoginResultData
+import io.reactivex.Observable
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.POST
+
+interface IApi {
+    //登录https://www.wanandroid.com/user/login
+    @POST("/user/login")
+    @FormUrlEncoded
+    fun onLogin(
+        @Field("username") username: String,
+        @Field("password") password: String
+    ): Observable<LoginResult<LoginResultData>>//继承RxJava的Observable
+}
+```
+
+> 建链，实现WebClient来连接服务端。
+``` kotlin
+package com.abala.kt.net
+
+import com.abala.kt.config.Constants
+import com.abala.kt.config.Constants.TIME_OUT
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+object WebClient {
+
+    fun <T> createRetrofit(api: Class<T>): T {
+        // OKHttpClient请求服务器
+        val okHttpClient = OkHttpClient().newBuilder()
+            // 添加读取超时时间
+            .readTimeout(TIME_OUT, TimeUnit.SECONDS)
+            // 添加连接超时时间
+            .connectTimeout(TIME_OUT, TimeUnit.SECONDS)
+            // 添加写出超时时间
+            .writeTimeout(TIME_OUT, TimeUnit.SECONDS)
+            .build()
+        val retrofit = Retrofit.Builder()
+            //根域名
+            .baseUrl(Constants.BASE_URL)
+            //请求方
+            .client(okHttpClient)
+            //RxJava处理
+            .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
+            //Gson 解析
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+        return retrofit.create(api)
+    }
+}
+```
+> 根据服务端返回的数据结构，实现实体数据类
+``` kotlin
+package com.abala.kt.entity
+
+//封装返回的JSON数据
+class LoginResult<T>(
+    val data: T,
+    val errorCode: Int,
+    val errorMsg: String
+)
+
+package com.abala.kt.entity
+
+//封装返回的data数据
+data class LoginResultData(
+    val admin: Boolean,
+    val chapterTops: List<*>,
+    val collectIds: List<*>,
+    val email: String?,
+    val icon: String?,
+    val id: String?,
+    val nickname: String?,
+    val password: String?,
+    val publicName: String?,
+    val token: String?,
+    val type: Int,
+    val username: String?
+)
+```
+> 调用API接口实现客户端与服务端的交互。
+``` kotlin
+
+package com.abala.kt.net
+
+import android.util.Log
+import com.abala.kt.entity.LoginResult
+import io.reactivex.Observer
+import io.reactivex.disposables.Disposable
+
+abstract class LoginResultObserver<T> : Observer<LoginResult<T>> {
+    val TAG = "LoginResultObserver"
+
+    //登录成功
+    abstract fun onSuccess(data: T?)
+
+    //登录失败
+    abstract fun onFail(msg: String?)
+
+    //起点分发，开始请求的时候
+    override fun onSubscribe(disposable: Disposable) {
+        //加载中弹框
+        Log.i(TAG, "onSubscribe 开始请求...")
+    }
+
+    //上一步流转到下一步
+    override fun onNext(result: LoginResult<T>) {
+        if (result.data == null) {
+            onFail(result.errorMsg)
+        } else {
+            onSuccess(result.data)
+        }
+    }
+
+    //错误回调
+    override fun onError(e: Throwable) {
+        //取消弹框
+        onFail(e.message)
+    }
+
+    //完成结束
+    override fun onComplete() {
+        //取消弹框
+    }
+
+}
+
+//调用登录API
+    private fun login(account: String, pwd: String) {
+        WebClient.createRetrofit(IApi::class.java)
+            //开始请求
+            .onLogin(account, pwd)
+            //给上一步的耗时操作，分配异步线程
+            .subscribeOn(Schedulers.io())
+            //给下一步更新UI，分配主线程
+            .observeOn(AndroidSchedulers.mainThread())
+            //根据观察到的结果对应处理显示
+            .subscribe(object : LoginResultObserver<LoginResultData>() {
+
+                override fun onSuccess(data: LoginResultData?) {
+                    Log.i(TAG, "onSuccess")
+                }
+
+                override fun onFail(msg: String?) {
+                    Log.i(TAG, "onFail $msg")
+
+                }
+            })
+    }
+```
 
 [回到目录](#目录)
 
 
 ## 3、登录与注册
+
 [回到目录](#目录)
 ## 4、收藏
 [回到目录](#目录)
