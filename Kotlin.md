@@ -363,9 +363,15 @@ class CommonStudent : AbsStudent(), IExam {
 package com.abala.kt
 
 //相当于单例，只实例化一次
+// object 没有主构造 也没有次构造
 object Singleton {
     fun show() {
         println("Hello,Singleton.")
+    }
+    //kt写静态函数需要在object类中注解@JvmStatic
+    @JvmStatic
+    fun staticMethod() {
+        println("Java可以调用的静态方法")
     }
 }
 
@@ -382,6 +388,42 @@ fun main() {
     println(copyName)
     Singleton.show()
 }
+
+```
+> 扩展函数
+``` kotlin
+package com.abala.kt.ext
+
+import java.io.File
+
+fun File.show() {
+    println("这是File类的扩展函数")
+}
+
+fun main() {
+    val file = File("path")
+    file.show()
+}
+```
+> kt解构
+``` kotlin
+package com.abala.kt.ext
+
+//解构属性，使用operator关键字修饰函数，命名为component1,2,3...以次递增
+class Robot(val mode: String, val name: String, val createTime: Long) {
+    operator fun component1(): String = mode
+    operator fun component2(): String = name
+    operator fun component3(): Long = createTime
+}
+
+fun main() {
+    val robot = Robot("EDU", "Abala", System.currentTimeMillis())
+    val (mode, name, time) = robot
+    println("mode = $mode , name = $name , time = $time")
+}
+```
+> 高阶函数
+``` kotlin
 
 ```
 
