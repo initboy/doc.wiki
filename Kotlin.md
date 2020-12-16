@@ -117,7 +117,7 @@ fun main() {
 > null检查
 ``` kotlin
 fun main() {
-    //类型后加？,声明变量可以为空r
+    //类型后加？,声明变量可以为空
     var name: String? = null
     //变量调用时加?.表示判空，后面函数不执行，返回null
     println(name?.length)
@@ -438,7 +438,7 @@ import retrofit2.http.FormUrlEncoded
 import retrofit2.http.POST
 
 interface IApi {
-    //登录https://www.wanandroid.com/user/login
+    //登录
     @POST("/user/login")
     @FormUrlEncoded
     fun onLogin(
