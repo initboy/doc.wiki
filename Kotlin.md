@@ -422,6 +422,25 @@ fun main() {
     println("mode = $mode , name = $name , time = $time")
 }
 ```
+> 特殊命名函数
+
+> Kotlin 函数名可以用``进行命名，函数名可以为数字等其它字符，这样命名的函数Java是无法调用的。可以起到对Java隐藏Kotlin函数的作用。
+
+``` kotlin
+//Kotlin 函数名可以用``进行命名，函数名可以为数字等其它字符，这样命名的函数Java是无法调用的。可以起到对Java隐藏Kotlin函数的作用。
+fun `   `() {
+    println("fun name is empty.")
+}
+
+fun `123`() {
+    println("fun name is number")
+}
+
+fun main() {
+    `   `()
+    `123`()
+}
+```
 > 高阶函数
 ``` kotlin
 
