@@ -1,7 +1,7 @@
 * ## 目录
 * [1、Kotlin基础](#1Kotlin基础)
 * [2、Retrofit网络模型](#2Retrofit网络模型)
-* [3、登录与注册](#3登录与注册)
+* [3、Kotlin实现MVP架构](#3Kotlin实现MVP架构)
 * [4、收藏](#4收藏)
 * [5、首页](#5首页)
 * [6、博客](#6博客)
@@ -631,8 +631,223 @@ abstract class LoginResultObserver<T> : Observer<LoginResult<T>> {
 [回到目录](#目录)
 
 
-## 3、登录与注册
+## 3、Kotlin实现MVP架构
 
+
+> 接着第2步，定义BASE类IBasePresenter 与 BaseActivity
+
+``` kotlin
+package com.abala.kt.base
+
+//定义 P 层的 base类的两个通用的接口
+interface IBasePresenter {
+
+    //Activity 或 Fragment 创建时调用
+    fun onAttach()
+
+    //Activity 或 Fragment 销毁时调用
+    fun onDetach()
+}
+```
+
+``` kotlin
+package com.abala.kt.base
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+
+//定义 V 层的Activity base类, 定义一些通用的模板方法，要求子类规范实现
+abstract class BaseActivity<P> : AppCompatActivity() where P : IBasePresenter {
+    abstract var presenter: P
+    abstract val layoutId: Int
+    abstract fun attachOnClickListener()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(layoutId)
+        attachOnClickListener()
+        presenter.onAttach()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        presenter.onDetach()
+    }
+}
+```
+> 抽象出MVP层，组合进Contract
+
+``` kotlin
+package com.abala.kt.login.mvp
+
+import com.abala.kt.base.IBasePresenter
+import com.abala.kt.entity.LoginResultData
+
+interface ILoginContract {
+    //抽象 M 层
+    interface IModel {
+
+        //定义登录接口
+        fun onLogin(name: String, pwd: String, listener: IPresenter.OnResultListener)
+
+        //定义取消登录接口
+        fun onCancel()
+
+    }
+
+    //抽象 V 层
+    interface IView {
+        //定义登录成功回调如何更新界面
+        fun onSuccess(data: LoginResultData?)
+
+        //定义登录失败回调如何更新界面
+        fun onFail(msg: String?)
+
+    }
+
+    //抽象 P 层
+    interface IPresenter : IBasePresenter {
+
+        //定义V层需要与P层交互的登录接口
+        fun onLogin(name: String, pwd: String)
+
+        //定义登录结果的回调监听
+        interface OnResultListener {
+            fun onSuccess(data: LoginResultData?)
+            fun onFail(msg: String?)
+        }
+    }
+}
+```
+> 实现M层
+
+``` kotlin
+package com.abala.kt.login.mvp
+
+import android.util.Log
+import com.abala.kt.api.IApi
+import com.abala.kt.entity.LoginResultData
+import com.abala.kt.net.LoginResultObserver
+import com.abala.kt.net.WebClient
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.schedulers.Schedulers
+
+//实现 M 层的逻辑
+class LoginModel : ILoginContract.IModel {
+
+    //实现取消登录的逻辑
+    override fun onCancel() {
+    }
+
+    //实现登录与WEB端的交互逻辑
+    override fun onLogin(
+        name: String,
+        pwd: String,
+        listener: ILoginContract.IPresenter.OnResultListener
+    ) {
+        WebClient.createRetrofit(IApi::class.java)
+            //开始请求
+            .onLogin(name, pwd)
+            //给上一步的耗时操作，分配异步线程
+            .subscribeOn(Schedulers.io())
+            //给下一步更新UI，分配主线程
+            .observeOn(AndroidSchedulers.mainThread())
+            //根据观察到的结果对应处理显示
+            .subscribe(object : LoginResultObserver<LoginResultData>() {
+
+                override fun onSuccess(data: LoginResultData?) {
+                    Log.i(TAG, "onSuccess")
+                    listener.onSuccess(data)
+                }
+
+                override fun onFail(msg: String?) {
+                    Log.i(TAG, "onFail $msg")
+                    listener.onFail(msg)
+                }
+            })
+    }
+}
+```
+
+> 实现V层,对应的Activity 或Fragment
+
+``` kotlin
+package com.abala.kt.login
+
+import android.widget.Toast
+import com.abala.kt.R
+import com.abala.kt.base.BaseActivity
+import com.abala.kt.entity.LoginResultData
+import com.abala.kt.login.mvp.ILoginContract
+import com.abala.kt.login.mvp.LoginPresenter
+import kotlinx.android.synthetic.main.activity_login.*
+
+class LoginActivity : BaseActivity<LoginPresenter>(), ILoginContract.IView {
+    override val layoutId: Int = R.layout.activity_login
+    override var presenter = LoginPresenter(this)
+
+    override fun attachOnClickListener() {
+        btn_login.setOnClickListener {
+            val name = et_name.text.toString()
+            val pwd = et_pwd.text.toString()
+            presenter.onLogin(name, pwd)
+        }
+    }
+
+    override fun onSuccess(data: LoginResultData?) {
+        Toast.makeText(this, "SUCCESS", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onFail(msg: String?) {
+        Toast.makeText(this, "FAIL $msg", Toast.LENGTH_SHORT).show()
+    }
+}
+```
+> 实现P层
+
+``` kotlin
+package com.abala.kt.login.mvp
+
+import android.util.Log
+import com.abala.kt.entity.LoginResultData
+
+//实现 P 层，联结 M 和 V 层，构造传入 V 层
+class LoginPresenter(var loginView: ILoginContract.IView?) : ILoginContract.IPresenter,
+    ILoginContract.IPresenter.OnResultListener {
+    //成员组合M层
+    private val loginModel = LoginModel()
+
+    //调用 M 层的登录接口，可以做一些登录前的逻辑
+    override fun onLogin(name: String, pwd: String) {
+        //TODO 这里做用户名，密码等合法性校验
+        loginModel.onLogin(name, pwd, this)
+    }
+
+    //activity created
+    override fun onAttach() {
+        Log.i("LoginPresenter", ">>> onAttach start")
+    }
+
+    //activity destroy
+    override fun onDetach() {
+        Log.i("LoginPresenter", ">>> onDetach start")
+        //释放资源
+        loginView = null
+        loginModel.onCancel()
+    }
+
+    //实现P层的登录成功回调，并将结果回调给 V 层
+    override fun onSuccess(data: LoginResultData?) {
+        //TODO 做一结返回结果的处理逻辑
+        loginView?.onSuccess(data)
+    }
+
+    //实现P层的登录失败回调，并将结果回调给 V 层
+    override fun onFail(msg: String?) {
+        //TODO 做一些失败的逻辑处理
+        loginView?.onFail(msg)
+    }
+}
+```
 [回到目录](#目录)
 ## 4、收藏
 [回到目录](#目录)
