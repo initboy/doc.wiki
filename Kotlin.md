@@ -2,7 +2,7 @@
 * [1、Kotlin基础](#1Kotlin基础)
 * [2、Retrofit网络模型](#2Retrofit网络模型)
 * [3、Kotlin实现MVP架构](#3Kotlin实现MVP架构)
-* [4、收藏](#4收藏)
+* [4、Kotlin实现ROOM](#4Kotlin实现ROOM)
 * [5、首页](#5首页)
 * [6、博客](#6博客)
 
@@ -899,7 +899,502 @@ class LoginPresenter(var loginView: ILoginContract.IView?) : ILoginContract.IPre
 }
 ```
 [回到目录](#目录)
-## 4、收藏
+## 4、Kotlin实现ROOM
+> 接着第3步，实现收藏文章,首先抽象出MVP接口
+
+``` kotlin
+package com.abala.kt.biz.favor
+
+import com.abala.kt.base.IBasePresenter
+import com.abala.kt.db.Article
+
+interface IFavorContract {
+    //M
+    interface IModel {
+        //注意，监听放在前面，方法只能放一个可变参数且在最后一个形参位置，否则调用的时候可变参数之后的参数无法识别
+        fun insert(listener: IPresenter.OnResultListener, vararg article: Article)
+        fun delete(listener: IPresenter.OnResultListener, vararg article: Article)
+        fun update(listener: IPresenter.OnResultListener, vararg article: Article)
+        fun clear(listener: IPresenter.OnResultListener)
+        fun queryAll( listener: IPresenter.OnResultListener)
+    }
+
+    //V
+    interface IView {
+        fun onOperate(result: Boolean)
+        fun updateFavorList(data: List<Article>?)
+    }
+
+    //P
+    interface IPresenter : IBasePresenter {
+        fun insert(vararg article: Article)
+        fun delete(vararg article: Article)
+        fun update(vararg article: Article)
+        fun clear()
+        fun queryAll()
+        interface OnResultListener {
+            fun onResult(result: Boolean)
+            fun onUpdate(article: List<Article>?)
+        }
+    }
+}
+```
+
+> M层，需要新增数据仓库层，与数据库层
+
+> 数据仓库层
+``` kotlin
+package com.abala.kt.repository
+
+/**
+ * 方便后续扩展
+ * 本地获取数据标准接口，本地文件读取（如xml，obj等）
+ * 只为 RequestManager服务
+ */
+interface IFileRequest<T> {
+    fun onReadEnd(text: T?)
+}
+
+package com.abala.kt.repository
+
+import com.abala.kt.db.Article
+
+//抽象数据库请求接口
+interface IArticleDBRequest {
+    fun insert(vararg article: Article)
+    fun delete(vararg article: Article): Int
+    fun update(vararg article: Article): Int
+    fun clear()
+    fun queryAll(): List<Article>?
+}
+
+package com.abala.kt.repository
+
+import com.abala.kt.db.Article
+import com.abala.kt.db.ArticleDB
+
+//数据仓库管理类
+class RepositoryManager : IFileRequest<String>, IArticleDBRequest {
+    //组合进DAO
+    private val articleDao = ArticleDB.getDataBase().articleDao()
+
+    override fun onReadEnd(text: String?) {
+
+    }
+
+    override fun insert(vararg article: Article) {
+        articleDao.insert(*article)
+    }
+
+    override fun delete(vararg article: Article): Int {
+        return articleDao.delete(*article)
+    }
+
+    override fun update(vararg article: Article): Int {
+        return articleDao.update(*article)
+    }
+
+    override fun clear() {
+        articleDao.clear()
+    }
+
+    override fun queryAll(): List<Article>? {
+        return articleDao.queryAll()
+    }
+}
+```
+
+> ROOM与数据库交互
+
+``` kotlin
+package com.abala.kt.db
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import com.abala.kt.config.Constants
+
+//@Entity注解实体类，可以指定表名，也可不指定，默认类名
+@Entity(tableName = Constants.TB_ARTICLE)
+data class Article(
+    //@PrimaryKey 注解主键，autoGenerate = true，设置自增长
+    @ColumnInfo(name = Constants.ARTICLE_ID)
+    @PrimaryKey(autoGenerate = true)
+    var id: Int? = null,//默认为空，才会自增长
+    //@ColumnInfo 注解字段在表中的名称，不指定则默认属性名称
+    @ColumnInfo(name = Constants.ARTICLE_TITLE)
+    var title: String = "",
+    @ColumnInfo(name = Constants.ARTICLE_CREATED_TIME)
+    var createdTime: Long = 0
+)
+
+package com.abala.kt.db
+
+import androidx.room.*
+import com.abala.kt.config.Constants
+
+
+/**
+ * 数据访问对象
+ * @Dao @Insert @Update @Delete @Query注解接口，可以通过APT自动生成接口实现类
+ */
+@Dao
+interface ArticleDao {
+    //插入
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insert(vararg articles: Article)
+
+    //更新
+    @Update
+    fun update(vararg articles: Article): Int
+
+    //删除指定
+    @Delete
+    fun delete(vararg articles: Article): Int
+
+    //清空表
+    @Query("DELETE FROM ${Constants.TB_ARTICLE}")
+    fun clear()
+
+    //查询全部
+    @Query("select * from ${Constants.TB_ARTICLE} order by ${Constants.ARTICLE_CREATED_TIME} DESC")
+    fun queryAll(): List<Article>?
+}
+
+package com.abala.kt.db
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.abala.kt.config.Constants
+
+/**
+ *@Database 注解数据库，定义一些数据管理函数，
+ * entities传入实体类->表，version设置数据库版本
+ * 数据库升级管理
+ */
+@Database(entities = [Article::class], version = Constants.DB_VERSION_1)
+abstract class ArticleDB : RoomDatabase() {
+    //组合进DAO
+    abstract fun articleDao(): ArticleDao
+
+    companion object {
+        //单例，线程安全
+        private var db: ArticleDB? = null
+
+        //Room.databaseBuilder连接数据库
+        fun connectArticleDB(context: Context): ArticleDB {
+            if (db == null) {
+                synchronized(ArticleDB::class.java) {
+                    if (db == null) {
+                        db = Room.databaseBuilder(context, ArticleDB::class.java, Constants.DB_NAME)
+                            .allowMainThreadQueries()
+                            .build()
+                    }
+                }
+            }
+            return db!!
+        }
+
+        fun getDataBase(): ArticleDB = db!!
+    }
+}
+
+package com.abala.kt.base
+
+import android.app.Application
+import com.abala.kt.db.ArticleDB
+
+//在应用启动时，建立数据库连接
+class AbalaApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        ArticleDB.connectArticleDB(applicationContext)
+    }
+}
+```
+> 实现M层的类
+
+``` kotlin
+package com.abala.kt.biz.favor
+
+import com.abala.kt.db.Article
+import com.abala.kt.repository.RepositoryManager
+
+class FavorModel : IFavorContract.IModel {
+    //组合仓库管理者，提供数据来源
+    private val manager = RepositoryManager()
+    override fun insert(
+        listener: IFavorContract.IPresenter.OnResultListener,
+        vararg article: Article
+    ) {
+        manager.insert(*article)
+        listener.onResult(true)
+    }
+
+    override fun delete(
+        listener: IFavorContract.IPresenter.OnResultListener,
+        vararg article: Article
+    ) {
+        listener.onResult(manager.delete(*article) > 0)
+    }
+
+    override fun update(
+        listener: IFavorContract.IPresenter.OnResultListener,
+        vararg article: Article
+    ) {
+        listener.onResult(manager.update(*article) > 0)
+    }
+
+    override fun clear(
+        listener: IFavorContract.IPresenter.OnResultListener
+    ) {
+        manager.clear()
+        listener.onResult(true)
+    }
+
+    override fun queryAll(
+        listener: IFavorContract.IPresenter.OnResultListener
+    ) {
+        listener.onUpdate(manager.queryAll())
+    }
+}
+```
+> 实现V层，需要新增适配器，与BaseFragment
+
+``` kotlin
+package com.abala.kt.base
+
+import android.content.Context
+import android.os.Bundle
+import android.view.View
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+
+//定义模板Fragment,子类规范实现
+abstract class BaseFragment<P> : Fragment() where P : IBasePresenter {
+    abstract var presenter: P
+    abstract val layoutId: Int
+    abstract fun attachOnClickListener()
+    private var mActivity: AppCompatActivity? = null
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mActivity = context as? AppCompatActivity
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        activity?.apply {
+            presenter.onAttach(applicationContext)
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        attachOnClickListener()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        presenter.onDetach()
+    }
+
+    protected fun hideActionBar() {
+        mActivity?.supportActionBar?.hide()
+    }
+
+    protected fun showActionBar() {
+        mActivity?.supportActionBar?.show()
+    }
+}
+
+package com.abala.kt.adapter
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.abala.kt.R
+import com.abala.kt.config.Constants
+import com.abala.kt.db.Article
+import java.text.SimpleDateFormat
+import java.util.*
+
+//自定义一个Adapter用来在RecyclerView展示数据
+class FavorAdapter(private var data: List<Article>?) :
+    RecyclerView.Adapter<FavorAdapter.FavorHolder>() {
+
+    //内部类用 inner class 修饰，自定义ViewHolder
+    inner class FavorHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val title: TextView = itemView.findViewById(R.id.item_favor_title)
+        val time: TextView = itemView.findViewById(R.id.item_favor_created_time)
+    }
+
+    //布局绑定到ViewHolder
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FavorHolder {
+        val itemView = LayoutInflater
+            .from(parent.context)
+            .inflate(R.layout.item_favor, null)
+        return FavorHolder(itemView)
+    }
+
+    override fun getItemCount(): Int = data?.size ?: 0
+
+    //数据绑定ViewHolder
+    override fun onBindViewHolder(holder: FavorHolder, position: Int) {
+        if (data == null) return
+        val item = data!![position]
+        val title = "【ID:${item.id}】${item.title}"
+        holder.title.text = title
+        holder.time.text =
+            SimpleDateFormat(
+                Constants.FORMAT_TIME,
+                Locale.getDefault()
+            )
+                .format(item.createdTime)
+        holder.itemView.setOnClickListener {
+            //可以做item点击事件
+        }
+    }
+}
+
+package com.abala.kt.biz.favor
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.abala.kt.base.BaseFragment
+import com.abala.kt.db.Article
+import com.abala.kt.R
+import com.abala.kt.adapter.FavorAdapter
+import kotlinx.android.synthetic.main.fragment_favor.*
+
+class FavorFragment : BaseFragment<IFavorContract.IPresenter>(), IFavorContract.IView {
+    override var presenter: IFavorContract.IPresenter = FavorPresenter(this)
+    override val layoutId: Int = R.layout.fragment_favor
+
+    override fun attachOnClickListener() {
+        add_favor.setOnClickListener {
+            presenter.insert(*testArticle())
+        }
+        clear_favor.setOnClickListener {
+            presenter.clear()
+        }
+    }
+
+    override fun onOperate(result: Boolean) {
+        Toast.makeText(activity, "操作结果：$result", Toast.LENGTH_SHORT).show()
+        if (result) {
+            presenter.queryAll()
+        }
+    }
+
+    override fun updateFavorList(data: List<Article>?) {
+        list_favor.layoutManager = LinearLayoutManager(activity)
+        list_favor.adapter = FavorAdapter(data)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val root: View? = inflater.inflate(R.layout.fragment_favor, container, false)
+        return root ?: super.onCreateView(inflater, container, savedInstanceState)
+    }
+
+    //test数据
+    private val size = 15
+    private val month = 30 * 24 * 60 * 60 * 1000L
+    private fun testArticle(): Array<Article> = Array(size) {
+        Article(
+            title = "自增长标题 $it",
+            createdTime = System.currentTimeMillis() + (-2 * month..0).random()
+        )
+    }
+}
+
+package com.abala.kt.biz.favor
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import com.abala.kt.R
+import com.abala.kt.ext.addFragment
+
+class FavorActivity : AppCompatActivity() {
+    private val fragment = FavorFragment()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_favor)
+        supportFragmentManager.beginTransaction()
+            .add(R.id.fragment_container, fragment)
+            .commit()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        supportFragmentManager.beginTransaction().remove(fragment).commit()
+    }
+
+}
+
+```
+> 实现P层
+``` kotlin
+package com.abala.kt.biz.favor
+
+import android.content.Context
+import com.abala.kt.db.Article
+import com.abala.kt.db.ArticleDB
+
+//P层构造V层
+class FavorPresenter(private var view: IFavorContract.IView?) : IFavorContract.IPresenter,
+    IFavorContract.IPresenter.OnResultListener {
+    //组合M层
+    private val model = FavorModel()
+    override fun insert(vararg article: Article) {
+        model.insert(this, *article)
+    }
+
+    override fun delete(vararg article: Article) {
+        model.delete(this, *article)
+    }
+
+    override fun update(vararg article: Article) {
+        model.update(this, *article)
+    }
+
+    override fun clear() {
+        model.clear(this)
+    }
+
+    override fun queryAll() {
+        model.queryAll(this)
+    }
+
+    override fun onAttach(context: Context) {
+    }
+
+    override fun onDetach() {
+        view = null
+    }
+
+    override fun onResult(result: Boolean) {
+        view?.onOperate(result)
+    }
+
+    override fun onUpdate(article: List<Article>?) {
+        view?.updateFavorList(article)
+    }
+}
+```
+
 [回到目录](#目录)
 ## 5、首页
 [回到目录](#目录)
