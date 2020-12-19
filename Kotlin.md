@@ -427,7 +427,7 @@ fun main() {
 > Kotlin 函数名可以用``进行命名，函数名可以为数字等其它字符，这样命名的函数Java是无法调用的。可以起到对Java隐藏Kotlin函数的作用。
 
 ``` kotlin
-//Kotlin 函数名可以用``进行命名，函数名可以为数字等其它字符，这样命名的函数Java是无法调用的。可以起到对Java隐藏Kotlin函数的作用。
+
 fun `   `() {
     println("fun name is empty.")
 }
@@ -441,6 +441,32 @@ fun main() {
     `123`()
 }
 ```
+> lambda表达式
+
+``` kotlin
+//标准写法 修饰 函数名：（形参类型,...） -> 返回值类型 = {形参名,... -> 逻辑代码 最后一行的结果是返回值}
+val standard: (Int, Int) -> Int = { a, b ->
+    a + b
+}
+
+//简写 修饰 函数名 = {形参名:形参类型,...  -> 逻辑代码 最后一行的结果是返回值}
+var simple = { a: Int, b: Int ->
+    a + b
+}
+
+//Unit 表示无返回值，Any?表示返回任意对象
+fun main() {
+    println(standard(5, 5))
+    println(simple(12, 12))
+
+    //重写
+    //函数名修饰：val 不可重写，var 可重写；只有var 修饰的函数可以重写，重写的形参不变，闭包执行的是重写后的逻辑
+    var rewrite = { a: Int, b: Int -> println("第一次：a = $a , b = $b") }
+    rewrite = { a, b -> println("重写 ： a = $a , b = $b") }
+    rewrite(2, 5)
+}
+```
+
 > 高阶函数
 ``` kotlin
 
