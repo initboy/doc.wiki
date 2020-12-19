@@ -440,7 +440,12 @@ fun main() {
     `   `()
     `123`()
 }
+
+//备注
+//Kotlin接受Java代码的方法返回值时要在数据类型后加？,防止空指针异常
+var result: String? = File("path").parent
 ```
+
 > lambda表达式
 
 ``` kotlin
