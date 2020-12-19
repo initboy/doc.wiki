@@ -1325,7 +1325,6 @@ package com.abala.kt.biz.favor
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.abala.kt.R
-import com.abala.kt.ext.addFragment
 
 class FavorActivity : AppCompatActivity() {
     private val fragment = FavorFragment()
@@ -1335,11 +1334,6 @@ class FavorActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .add(R.id.fragment_container, fragment)
             .commit()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        supportFragmentManager.beginTransaction().remove(fragment).commit()
     }
 
 }
