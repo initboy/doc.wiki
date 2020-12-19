@@ -1395,10 +1395,11 @@ class FavorPresenter(private var view: IFavorContract.IView?) : IFavorContract.I
 ## 6、博客
 * [Kotlin关键字与操作符][1]
 * [Koltin使用入门Google官方][2]
-
+* [Kotlin协程详解][3]
 
 
 [回到目录](#目录)
 ---
 [1]:https://blog.csdn.net/xfhy_/article/details/79153251
 [2]:https://developer.android.google.cn/kotlin/add-kotlin
+[3]:https://www.jianshu.com/u/a324daa6fa19
