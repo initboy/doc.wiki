@@ -472,9 +472,67 @@ fun main() {
 }
 ```
 
-> 高阶函数
+> 高阶函数:形参中带lambda表达式的函数
 ``` kotlin
 
+fun main() {
+    val name = ""
+    val pwd = "bb"
+    login(name, pwd)
+    //lambda表达式在两个参数之间
+    middle(1, {
+        it * 2
+    }, 2)
+
+    //匿名实现扩展函数并得到扩展函数的执行结果
+    val x = pwd.ext {
+        length
+    }
+    println(x)
+}
+
+//lambda表达式可以定义在形参的任何位置
+fun middle(a: Int, b: (Int) -> Int, c: Int) {
+    println(a + b(a) + c)
+}
+
+fun login(name: String, pwd: String) {
+    //1.定义lambda表达式直接传入
+    major(name, pwd, lambda)
+
+    //2、也可在调用时匿名实现
+    major(name, pwd) { _, _ ->
+        false
+    }
+}
+
+//高阶函数中定义lambda表达式规范  check: (String, String) -> Boolean
+fun major(name: String, pwd: String, check: (String, String) -> Boolean) {
+    if (check(name, pwd)) {
+        doLogin(name, pwd)
+    } else {
+        println("参数不合法")
+    }
+}
+
+val lambda: (String, String) -> Boolean = { name, pwd ->
+    name.isNotEmpty() and pwd.isNotEmpty()
+}
+
+fun doLogin(name: String, pwd: String) {
+    //TODO 请求登录
+    println("登录开始...")
+}
+
+/**
+ * 高阶泛型函数
+ * 给任意对象新增一个扩展函数，
+ * 扩展函数传入一个lambda函数
+ * 并返回lambda函数的执行结果
+ */
+inline fun <T, R> T.ext(lambda: T.() -> R): R {
+    return lambda()
+}
 ```
 
 [回到目录](#目录)
