@@ -528,10 +528,30 @@ fun doLogin(name: String, pwd: String) {
  * 高阶泛型函数
  * 给任意对象新增一个扩展函数，
  * 扩展函数传入一个lambda函数
- * 并返回lambda函数的执行结果
+ * 并返回lambda函数的执行结果，T.()表示匿名函数
  */
 inline fun <T, R> T.ext(lambda: T.() -> R): R {
     return lambda()
+}
+```
+
+> 高阶函数，使用双冒号调用其它函数
+``` kotlin
+//::可以将函数转换为函数类型对象
+fun login(a: String, b: String, lambda: (String, String) -> Boolean) {
+    if (lambda(a, b)) {
+        println("参数合法，开始登录...")
+    } else {
+        println("参数非法，重新输入...")
+    }
+}
+
+fun check(name: String, pwd: String): Boolean {
+    return name.isNotEmpty() and pwd.isNotEmpty()
+}
+
+fun main() {
+    login("x", "y", ::check)
 }
 ```
 
