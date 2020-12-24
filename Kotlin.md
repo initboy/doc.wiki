@@ -667,6 +667,100 @@ fun useOut() {
 }
 ```
 
+> 协程的使用方法，协程只是Kotlin的一个扩展包
+``` kotlin
+package com.abala.kt.coroutines
+
+import android.app.ProgressDialog
+import android.os.Bundle
+import android.view.View
+import androidx.appcompat.app.AppCompatActivity
+import com.abala.kt.R
+import com.abala.kt.config.Constants
+import kotlinx.android.synthetic.main.activity_coroutines.*
+import kotlinx.coroutines.*
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+class CoroutinesActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_coroutines)
+    }
+
+    //非阻塞式协程
+    fun unblock(view: View) {
+        GlobalScope.launch(Dispatchers.Main) {//切换到Main线程
+            println("thread name = ${Thread.currentThread().name}")
+            //Main线程
+            val loading = ProgressDialog(this@CoroutinesActivity)
+            loading.setMessage("开始注册中...")
+            loading.show()
+            var result = withContext(Dispatchers.IO) {//切换到协程
+                println("thread name = ${Thread.currentThread().name}")
+                delay(2000)
+                "注册成功"
+            }
+            //Main线程
+            println("thread name = ${Thread.currentThread().name}")
+            loading.setMessage(result)
+            result = withContext(Dispatchers.IO) {//切换到协程
+                println("thread name = ${Thread.currentThread().name}")
+                delay(2000)
+                "登录成功"
+            }
+            //Main线程
+            println("thread name = ${Thread.currentThread().name}")
+            loading.setMessage(result)
+            result = withContext(Dispatchers.IO) {
+                println("thread name = ${Thread.currentThread().name}")
+                val request = Request.Builder().url(Constants.BAIDU_URL).get().build()
+                OkHttpClient().newCall(request).execute().body()?.string() ?: "请求结果为空"
+            }
+            response.text = result
+            loading.dismiss()
+        }
+    }
+
+    //阻塞式协程，不是很常用
+    fun block(view: View) = runBlocking {//外协程，通过runBlocking切换到协程环境
+        launch {//内协程
+            println("thread name = ${Thread.currentThread().name}")
+            //Main线程
+            val loading = ProgressDialog(this@CoroutinesActivity)
+            loading.setMessage("开始注册中...")
+            loading.show()
+            var result = withContext(Dispatchers.IO) {//切换到协程
+                println("thread name = ${Thread.currentThread().name}")
+                delay(2000)
+                "注册成功"
+            }
+            //Main线程
+            println("thread name = ${Thread.currentThread().name}")
+            loading.setMessage(result)
+            result = withContext(Dispatchers.IO) {//切换到协程
+                println("thread name = ${Thread.currentThread().name}")
+                delay(2000)
+                "登录成功"
+            }
+            //Main线程
+            println("thread name = ${Thread.currentThread().name}")
+            loading.setMessage(result)
+            result = withContext(Dispatchers.IO) {
+                println("thread name = ${Thread.currentThread().name}")
+                val request = Request.Builder().url(Constants.BAIDU_URL).get().build()
+                OkHttpClient().newCall(request).execute().body()?.string() ?: "请求结果为空"
+            }
+            response.text = result
+            loading.dismiss()
+        }
+    }
+
+
+}
+
+```
+
 [回到目录](#目录)
 
 ## 2、Retrofit网络模型
