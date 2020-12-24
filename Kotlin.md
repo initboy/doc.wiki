@@ -555,6 +555,118 @@ fun main() {
 }
 ```
 
+> Kotlin中的容器读写权限模式，in 只写，out 只读
+``` kotlin
+package com.abala.kt.rw
+
+import java.lang.IndexOutOfBoundsException
+
+//open 修饰类允许继承
+open class Grandfather {
+    //open 修饰函数允许重写
+    open fun say() {
+        println("I'm Grandfather.")
+    }
+}
+
+open class Father : Grandfather() {
+    override fun say() {
+        println("I'm Father.")
+    }
+}
+
+open class Son : Father() {
+    override fun say() {
+        println("I'm Son.")
+    }
+}
+
+class Grandson : Son() {
+    override fun say() {
+        println("I'm Grandson.")
+    }
+}
+
+//in 表示只能添加E的父类的派生类，只能以Any?接受容器中的元素
+class ListIn<in E> {
+
+    fun add(e: E) {
+
+    }
+
+    //这种写法编译不过
+    //fun get(index: Int): E {
+    //}
+}
+
+//out 表示只能以E类型或其父类型获取容器中的元素，不能添加任何类型元素
+class ListOut<out E> {
+    val list: MutableList<out E> = ArrayList()
+    fun get(index: Int): E? {
+        if (index >= list.size) {
+            throw IndexOutOfBoundsException("index:$index > size:${list.size}")
+        }
+        return list[index]
+    }
+
+    //这种写法编译不过
+    //fun add(e: E) {
+    //}
+}
+
+fun main() {
+    useIn()
+    useOut()
+}
+
+fun useIn() {
+    val parent = Father()
+    val grandson = Grandson()
+    val child = Son()
+    //只能添加E的父类的派生类
+    val list: MutableList<in Son> = ArrayList<Father>()
+    list.add(child)
+    list.add(grandson)
+    //这种写法编译不过,不能添加E的父类
+    //list.add(parent)
+    //这种写法编译不过，不能以特定对象类型接受容器中的元素
+    //val data: Father = list[0]
+    //val data: Child = list[0]
+    //val data :Grandson = list[0]
+    //只能以Any?接受容器中的元素
+    val data: Any? = list[0]
+}
+
+fun useOut() {
+    val grandfather = Grandfather()
+    val parent = Father()
+    val child = Son()
+    val grandson = Grandson()
+    val array = ArrayList<Son>()
+    array.add(child)
+    array.add(grandson)
+    //只能添加子类的父类的子类
+    val list: MutableList<out Father> = array
+    //这些写法编译不过,不能添加元素
+    //list.add(parent)
+    //list.add(child)
+    //list.add(grandson)
+    //list.add(grandfather)
+    //list.add(Any())
+    //list.add(null)
+
+    //可以用E类型或其父类型来接受容器中的元素
+    val father: Father = list[0]
+    val data: Grandfather = list[0]//不推荐这种写法
+    //实际调用的是子类的逻辑
+    father.say()
+    data.say()
+    //这些写法编译不过，不能以E的子类型接受容器中的元素
+    //val data: Child = list[0]
+    //val data: Grandson = list[0]
+}
+```
+
 [回到目录](#目录)
 
 ## 2、Retrofit网络模型
