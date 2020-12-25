@@ -3,7 +3,7 @@
 * [2、Retrofit网络模型](#2Retrofit网络模型)
 * [3、Kotlin实现MVP架构](#3Kotlin实现MVP架构)
 * [4、Kotlin实现ROOM](#4Kotlin实现ROOM)
-* [5、首页](#5首页)
+* [5、Kotlin之OkHttp请求网络](#5Kotlin之OkHttp请求网络)
 * [6、博客](#6博客)
 
 ## 1、Kotlin基础
@@ -1674,7 +1674,244 @@ class FavorPresenter(private var view: IFavorContract.IView?) : IFavorContract.I
 ```
 
 [回到目录](#目录)
-## 5、首页
+## 5、Kotlin之OkHttp请求网络
+
+> 抽象请求网络的接口与实现类
+
+``` kotlin
+package com.abala.kt.biz.home
+
+interface IWebApi {
+    fun getData(url: String, param: HashMap<String, String>, requestCallback: AbsRequestCallback)
+}
+
+package com.abala.kt.biz.home
+
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+class HomeRequestApi : IWebApi {
+    override fun getData(url: String, param: HashMap<String, String>, requestCallback: AbsRequestCallback) {
+        //构建表单
+        val builder = MultipartBody.Builder().setType(MultipartBody.FORM)
+        //封装参数
+        for ((k, v) in param) {
+            builder.addFormDataPart(k, v)
+        }
+        //构建请求
+        val request = Request.Builder().url(url).post(builder.build()).build()
+        //发送请求
+        OkHttpClient().newCall(request).enqueue(requestCallback)
+    }
+}
+
+```
+
+> OkHttp的回调切回UI线程
+
+``` kotlin
+package com.abala.kt.biz.home
+
+import android.os.Handler
+import android.os.Looper
+import com.abala.kt.ext.e
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Response
+import java.io.IOException
+
+//将OK HTTP的回调切换到UI线程
+abstract class AbsRequestCallback : Callback {
+
+    override fun onFailure(call: Call, e: IOException) {
+        this@AbsRequestCallback.e(msg = e.message, e = e)
+        Handler(Looper.getMainLooper(), Handler.Callback {
+            onFail(e.message)
+            false
+        }).sendEmptyMessage(0)
+    }
+
+    override fun onResponse(call: Call, response: Response) {
+        Handler(Looper.getMainLooper(), Handler.Callback {
+            onSuccess(response)
+            false
+        }).sendEmptyMessage(0)
+    }
+
+    abstract fun onFail(msg: String?)
+
+    abstract fun onSuccess(result: Response?)
+}
+```
+> V层的适配器，Fragment,自定义View
+``` kotlin
+package com.abala.kt.biz.home
+
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.TextView
+import com.abala.kt.R
+import com.abala.kt.entity.ResponseData
+
+//Kotlin的Adapter实现
+class NewsAdapter(
+    private var context: Context,
+    private var data: List<ResponseData.NewsList>
+) : BaseAdapter() {
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View? {
+        var view: View? = null
+        val holder: NewsHolder
+        if (view == null) {
+            view = View.inflate(context, R.layout.item_news, null)
+            holder = NewsHolder
+            holder.title = view.findViewById(R.id.news_title)
+            holder.date = view.findViewById(R.id.news_date)
+            view.tag = holder
+        } else {
+            holder = view.tag as NewsHolder
+        }
+        val item = data[position]
+        holder.title.text = item.title
+        holder.date.text = item.create_time
+        return view
+    }
+
+    override fun getItem(position: Int): Any = data[position]
+
+    override fun getItemId(position: Int): Long = position.toLong()
+
+    override fun getCount(): Int = data.size
+
+    object NewsHolder {
+        lateinit var title: TextView
+        lateinit var date: TextView
+    }
+}
+
+
+package com.abala.kt.biz.home
+
+import android.content.Context
+import android.util.AttributeSet
+import android.widget.ListView
+
+//修复原生ListView在ScrollView中显示不全的BUG
+class FixListView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    style: Int = 0
+) :
+    ListView(context, attrs, style) {
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        //shl(2) << 左移两位  shr(2) >> 右移两位
+        super.onMeasure(
+            widthMeasureSpec,
+            MeasureSpec.makeMeasureSpec(Integer.MAX_VALUE shr (2), MeasureSpec.AT_MOST)
+        )
+    }
+}
+
+
+package com.abala.kt.biz.home
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import com.abala.kt.R
+import com.abala.kt.config.Constants
+import com.abala.kt.entity.ResponseData
+import com.abala.kt.ext.e
+import com.abala.kt.ext.i
+import com.abala.kt.ext.toast
+import com.bumptech.glide.Glide
+import com.google.gson.Gson
+import kotlinx.android.synthetic.main.fragment_home.*
+import okhttp3.Response
+import java.lang.Exception
+
+class HomeFragment : Fragment() {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        this@HomeFragment.i(msg = "home")
+        val root: View? = inflater.inflate(R.layout.fragment_home, container, false)
+        return root ?: super.onCreateView(inflater, container, savedInstanceState)
+    }
+
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
+        super.onActivityCreated(savedInstanceState)
+        requestData()
+    }
+
+    //请求数据
+    private fun requestData() {
+        HomeRequestApi().getData(
+            Constants.SERVER_URL,
+            hashMapOf(Constants.KEY_APP_ID to "1"),
+            object : AbsRequestCallback() {
+                override fun onFail(msg: String?) {
+                    toast(msg)
+                }
+
+                override fun onSuccess(result: Response?) {
+                    val data: String? = result?.body()?.string()?.toString()
+                    this@HomeFragment.i(msg = data)
+                    data?.apply {
+                        try {
+                            //把请求返回的数据转换成对象
+                            val homeResult = Gson().fromJson(data, ResponseData::class.java)
+                            updateSuccess(homeResult)
+                        } catch (e: Exception) {
+                            this@HomeFragment.e(msg = "gson error.", e = e)
+                        }
+                    }
+                }
+            })
+    }
+
+    private fun updateSuccess(data: ResponseData) {
+        context?.let {
+            //设置新闻列表
+            list_news.adapter = NewsAdapter(it, data.data.news_list)
+
+            //加载并设置图片
+            Glide.with(iv_ad).load(data.data.ad_list[0].image).into(iv_ad)
+            Glide.with(iv_ltd).load(data.data.company_list[0].image).into(iv_ltd)
+        }
+    }
+}
+
+```
+
+> Log，Toast的扩展函数
+``` kotlin
+fun Fragment.toast(msg: String?) {
+    Toast.makeText(activity, msg ?: "null", Toast.LENGTH_LONG).show()
+}
+
+inline fun <reified T> T.i(msg: String?): T {
+    val tag = T::class.java.simpleName
+    Log.i(tag, msg ?: "null")
+    return this
+}
+
+inline fun <reified T> T.e(msg: String?, e: Throwable? = null): T {
+    val tag = T::class.java.simpleName
+    Log.e(tag, msg ?: "null", e)
+    return this
+}
+```
+
+
 [回到目录](#目录)
 ## 6、博客
 * [Kotlin关键字与操作符][1]
