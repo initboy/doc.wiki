@@ -770,8 +770,10 @@ class CoroutinesActivity : AppCompatActivity() {
 ``` groovy
     //添加
     apply plugin: 'kotlin-kapt'
+
     //app 目录下的build.gradle dependencies
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.3.2'
+    implementation 'com.google.android.material:material:1.0.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.3.7'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.3.2'
 
     implementation 'com.facebook.stetho:stetho:1.4.2'
