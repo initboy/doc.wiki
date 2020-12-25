@@ -2,7 +2,7 @@
 * [1、Kotlin基础](#1Kotlin基础)
 * [2、Retrofit网络模型](#2Retrofit网络模型)
 * [3、Kotlin实现MVP架构](#3Kotlin实现MVP架构)
-* [4、Kotlin实现ROOM](#4Kotlin实现ROOM)
+* [4、Kotlin之ROOM访问数据库](#4Kotlin之ROOM访问数据库)
 * [5、Kotlin之OkHttp请求网络](#5Kotlin之OkHttp请求网络)
 * [6、博客](#6博客)
 
@@ -1183,7 +1183,7 @@ class LoginPresenter(var loginView: ILoginContract.IView?) : ILoginContract.IPre
 }
 ```
 [回到目录](#目录)
-## 4、Kotlin实现ROOM
+## 4、Kotlin之ROOM访问数据库
 > 接着第3步，实现收藏文章,首先抽象出MVP接口
 
 ``` kotlin
