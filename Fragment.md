@@ -1,5 +1,5 @@
 ## 1、静态加载
-> 派生自Fragment类，重写onCreateView方法，在容器activity的布局中以<fragment/>的标签指定fragment的全限类名。
+> 派生自Fragment类，重写onCreateView方法，在容器activity的布局中以< fragment />的标签指定fragment的全限类名。
 ``` kotlin
 package com.abala.architect.up.fragment
 
