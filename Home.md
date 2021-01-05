@@ -1,15 +1,19 @@
-# 目录
-# 1. [Android][android]
+# 知识树
 
-# 2. [Python][python]
+ * # [设计模式](/initboy/doc/wiki/设计模式)
 
-# 3. [Kotlin][kotlin]
+ * # [数据结构与算法](/initboy/doc/wiki/数据结构与算法)
 
-# 4. [UI][ui]
+ * # [Java](/initboy/doc/wiki/Java)
 
+ * # [Kotlin](/initboy/doc/wiki/Kotlin)
 
----
-[kotlin]:https://github.com/initboy/doc/wiki/Kotlin
-[android]:https://github.com/initboy/doc/wiki/Android
-[python]:https://github.com/initboy/doc/wiki/Python
-[ui]:https://github.com/initboy/doc/wiki/UI
+ * # [C]
+
+ * # [C++]
+
+ * # [Groovy]
+
+ * # [Android](/initboy/doc/wiki/Android)
+
+ * # [Python](/initboy/doc/wiki/Python)
