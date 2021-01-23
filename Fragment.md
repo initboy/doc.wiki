@@ -235,7 +235,7 @@ class StoreFragment : BaseFragment() {
 
 ## 5、源码导读
 
-> 一 getSupportFragmentManager()
+> I、 getSupportFragmentManager()
 1 FragmentActivity
 AMS控制FragmentActivity的生命周期，
 FragmentActivity通过FragmentController控制fragment的生命周期，
@@ -257,18 +257,18 @@ FragmentHostCallback 持有FragmentManagerImpl。
 FragmentManager 抽象出各种操作，
 FragmentManagerImpl 具体实现管理。
 
-> 二 beginTransaction()
+> II、 beginTransaction()
 
-5 FragmentTransaction 抽象对fragment的操作。
+FragmentTransaction 抽象对fragment的操作。
 
-5 BackStackRecord 是FragmentTransaction的实现类
+BackStackRecord 是FragmentTransaction的实现类
 
 Op 每一次的操作封装
 
-> 三 add()
+> III、 add()
 添加一个操作对象Op到ArrayList
 
-> 四 commit()
+> IV、 commit()
 
 ``` java
     /**
