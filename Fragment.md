@@ -198,6 +198,26 @@ class DynamicFragment : BaseFragment() {
     }
 }
 ```
+## 3、activity重建时用来缓存数据
+
+> 设置retainInstance 为true,使fragment非中断保存，fragment会跳过onDestroy直接进行onDetach（界面消失、对象还在），而fragment重建时，也会跳过onCreate，而onAttach和onActivityCreated还是会被调用。需要注意的是，要使用这种操作的fragment不能加入backStack后退栈中。并且，被保存的fragment实例不会保持太久，若长时间没有容器承载它，也会被系统回收掉的。
+
+``` koltin
+package com.abala.architect.up.fragment
+
+import android.graphics.Bitmap
+import android.os.Bundle
+//StoreFragment作为activity发生重建后保存数据
+class StoreFragment : BaseFragment() {
+    //需要保存的数据
+    var cacheImage: Bitmap? = null
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        //设置非中断保存
+        retainInstance = true
+    }
+}
+```
 
 > 使用Fragment常见问题
 
