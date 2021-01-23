@@ -236,6 +236,7 @@ class StoreFragment : BaseFragment() {
 ## 5、源码导读
 
 > I、 getSupportFragmentManager()
+
 1 FragmentActivity
 AMS控制FragmentActivity的生命周期，
 FragmentActivity通过FragmentController控制fragment的生命周期，
@@ -266,6 +267,7 @@ BackStackRecord 是FragmentTransaction的实现类
 Op 每一次的操作封装
 
 > III、 add()
+
 添加一个操作对象Op到ArrayList
 
 > IV、 commit()
