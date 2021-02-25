@@ -2,7 +2,7 @@
 
 ## 1、[Fragment](/initboy/doc/wiki/Fragment)
 
-## 2、[UI][/initboy/doc/wiki/UI]
+## 2、[UI](/initboy/doc/wiki/UI)
 
 ## 3、JetPack
 
