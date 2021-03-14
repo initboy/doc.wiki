@@ -1,8 +1,8 @@
 # UI
 
 # 目录
-* [自定义ViewGroup](/自定义ViewGroup)
-* [插件动态换肤方案](/插件动态换肤方案)
+* [自定义ViewGroup](/UI/自定义ViewGroup)
+* [插件动态换肤方案](/UI/插件动态换肤方案)
 
 ## 自定义ViewGroup
 - 实现类似瀑布流的布局容器
