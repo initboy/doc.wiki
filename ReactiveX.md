@@ -33,3 +33,40 @@ Observable通过使用最佳的方式访问异步数据序列解决这此问题�
 - Observer 观察者对象，监听Observable发射的数据并做出响应，Subscriber是它的一个特殊实现
 - emit 直译为发射，发布，发出，含义是Observable在数据产生或变化时发送通知给Observer，调用Observer对应的方法
 - items 直译为项目，条目，在Rx里是指Observable发射的数据项
+
+# 四、依赖
+
+``` groovy
+    //rx
+    def retrofitVersion = "2.4.0"
+    def gsonVersion = "2.8.6"
+
+    // retrofit2
+    implementation "com.squareup.retrofit2:retrofit:$retrofitVersion"
+    implementation "com.squareup.retrofit2:retrofit-mock:$retrofitVersion"
+    implementation "com.squareup.retrofit2:converter-gson:$retrofitVersion"
+    implementation "com.squareup.retrofit2:converter-scalars:$retrofitVersion"
+    implementation "com.squareup.retrofit2:converter-gson:$retrofitVersion"
+    implementation "com.squareup.retrofit2:adapter-rxjava2:$retrofitVersion"
+
+    // okhttp3
+    implementation 'com.facebook.stetho:stetho:1.4.2'
+    implementation 'com.facebook.stetho:stetho-okhttp3:1.4.2'
+    implementation 'com.squareup.okhttp3:logging-interceptor:3.5.0'
+
+    //gson
+    implementation "com.google.code.gson:gson:$gsonVersion"
+
+    // rxjava2
+    implementation 'io.reactivex.rxjava2:rxjava:2.1.3'
+    implementation 'io.reactivex.rxjava2:rxandroid:2.0.1'
+    // rxbinding2
+    implementation 'com.jakewharton.rxbinding2:rxbinding:2.1.1'
+
+    // rxlifecycle2
+    implementation 'com.trello.rxlifecycle2:rxlifecycle:2.2.1'
+    implementation 'com.trello.rxlifecycle2:rxlifecycle-android:2.2.1'
+    implementation 'com.trello.rxlifecycle2:rxlifecycle-components:2.2.1'
+```
+
+
