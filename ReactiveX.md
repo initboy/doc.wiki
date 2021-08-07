@@ -203,3 +203,301 @@ class ImageActivity : AppCompatActivity() {
 
 }
 ```
+
+## 2、进阶操作
+
+``` kotlin
+
+package com.abala.rx
+
+import android.content.Intent
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.widget.Button
+import com.abala.rx.api.NetApi
+import com.abala.rx.bean.ProjectList
+import com.abala.rx.bean.ProjectTree
+import com.abala.rx.bean.Tree
+import com.abala.rx.net.NetUtil
+import com.abala.rx.op.ObservableClick
+import com.jakewharton.rxbinding2.view.RxView
+import io.reactivex.Observable
+import io.reactivex.ObservableTransformer
+import io.reactivex.Observer
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.disposables.Disposable
+import io.reactivex.schedulers.Schedulers
+import java.util.concurrent.TimeUnit
+
+const val TAG = "RxActivity"
+
+class RxActivity : AppCompatActivity() {
+    lateinit var api: NetApi
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_rx)
+        api = NetUtil.buildRetrofit().create(NetApi::class.java)
+        val b = findViewById<Button>(R.id.op_custom)
+        onClickOpCustom(b)
+    }
+
+    private val observerTree = object : Observer<ProjectTree> {
+        override fun onSubscribe(d: Disposable) {//Step 1
+            Log.i(TAG, "onSubscribe $d")
+        }
+
+        override fun onNext(t: ProjectTree) {//Step 3 normal
+            Log.i(TAG, "onNext $t")
+        }
+
+        override fun onError(e: Throwable) {//Step 3 abnormal
+            Log.i(TAG, "onError $e")
+        }
+
+        override fun onComplete() {//Step 4
+            Log.i(TAG, "onComplete")
+        }
+    }
+
+    fun onClickTree(v: View) {
+        api.getProjectTree()//Step 2
+            .subscribeOn(Schedulers.io())//给上一步分配异步线程
+            .observeOn(AndroidSchedulers.mainThread())//给下一步分配AndroidUI主线程
+            .subscribe(observerTree)
+    }
+
+    fun onClickList(v: View) {
+        val disposable = api.getProjectList(1, 294)
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe {//实现 Consumer 实现 accept w
+                Log.i(TAG, "accept $it")
+            }
+    }
+
+    //使用compose()操作符 封装一些业务 使其更紧凑
+    fun <U> transformer(): ObservableTransformer<U, U> {
+        return ObservableTransformer<U, U> { upstream ->
+            upstream.subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+            //.map {} 做其它业务
+        }
+    }
+    //多接口依赖调用，代码层层嵌套
+    fun onClickShake(v: View) {
+        Log.i(TAG, "v  $v")
+        val d = RxView.clicks(v)
+            .throttleLast(2, TimeUnit.SECONDS)
+            .subscribe {
+                api.getProjectTree()
+                    .compose(transformer())
+                    .subscribe { projectTree: ProjectTree? ->
+                        projectTree?.data?.forEach { tree: Tree ->
+                            api.getProjectList(1, tree.id)
+                                .compose(transformer())
+                                .subscribe { projectList: ProjectList? ->
+                                    Log.i(TAG, "onClickShake accept $projectList")
+                                }
+                        }
+                    }
+            }
+    }
+
+    //flatMap 操作的使用 ，规避代码层层嵌套
+    fun onClickFlatMap(v: View) {
+        Log.i(TAG, "onClickFlatMap v $v")
+        val disposable = RxView.clicks(v)
+            .throttleFirst(1, TimeUnit.SECONDS)
+            .observeOn(Schedulers.io())//给下面切换异步线程
+            .flatMap { api.getProjectTree() }//拿到主要数据
+            .flatMap { Observable.fromIterable(it.data) }//遍历列表，每遍历一次，下面的代码会执行一遍
+            .flatMap { api.getProjectList(1, it.id) }//拿到一个列表中的信息
+            .observeOn(AndroidSchedulers.mainThread())//给下面切换UI线程
+            .subscribe {
+                Log.i(TAG, "onClickFlatMap accept $it")
+            }
+    }
+
+    fun onClickImage(v: View) {
+        startActivity(Intent(this, ImageActivity::class.java))
+    }
+
+    //背压 ObservableEmitter 发射的任务太多，后续无法及时处理导致的内存增长
+    //原始的create操作符
+    fun origin() {
+        val disposable = Observable
+            .create<String> {
+                it.onNext("from create source")
+                it.onError(Throwable("error"))
+            }
+            .map { 111 }
+            .subscribe{
+
+            }
+    }
+
+    //自定义操作符的使用
+    private fun onClickOpCustom(v: View) {
+        Log.i(TAG, "onClickOpCustom $v")
+        val d = ObservableClick.click(v)
+            .throttleFirst(1, TimeUnit.SECONDS)
+            .map { 123 }
+            .subscribe(object : Observer<Any> {
+                override fun onSubscribe(d: Disposable) {
+                    Log.i(TAG, "onSubscribe")
+                }
+
+                override fun onNext(t: Any) {
+                    Log.i(TAG, "onNext $t")
+                }
+
+                override fun onError(e: Throwable) {
+                    Log.i(TAG, "onError")
+                }
+
+                override fun onComplete() {
+                    Log.i(TAG, "onComplete")
+                }
+
+            })
+    }
+
+}
+```
+
+## 3、自定义操作符
+``` kotlin
+package com.abala.rx.op
+
+import android.os.Looper
+import android.util.Log
+import android.view.View
+import io.reactivex.Observable
+import io.reactivex.Observer
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.disposables.Disposable
+import java.util.concurrent.atomic.AtomicBoolean
+
+//实现控件防暴击的自定义Rx操作符，使用方法方法click(v: View)
+class ObservableClick(private var v: View) : Observable<Any>() {
+    companion object {
+        const val TAG = "ObservableClick"
+
+        @JvmStatic
+        fun click(v: View): Observable<Any> = ObservableClick(v)
+    }
+
+    //继续向下流转的对象，没有特殊指明用Any
+    private val e = Any()
+
+    //订阅设置点击事件监听
+    override fun subscribeActual(observer: Observer<Any>?) {
+        val wrapper = OnClickListenerWrapper(v, observer)
+        observer?.onSubscribe(wrapper)
+        v.setOnClickListener(wrapper)
+        Log.i(TAG, "<<< subscribeActual")
+    }
+
+    //点击事件包装类
+    inner class OnClickListenerWrapper(
+        private var v: View,
+        private var observer: Observer<Any>?
+    ) :
+        View.OnClickListener, Disposable {
+        //记录是否处理
+        private val isDisposable = AtomicBoolean()
+        override fun onClick(v: View?) {
+            Log.i(TAG, "<<< onClick $isDisposed")
+            //事件向下流转
+            if (!isDisposed) {
+                observer?.onNext(e)
+            }
+        }
+
+        //dispose 后 点击监听事件置空
+        override fun dispose() {
+            Log.i(TAG, "<<< dispose ")
+            if (isDisposable.compareAndSet(false, true)) {
+                if (Looper.myLooper() == Looper.getMainLooper()) {
+                    v.setOnClickListener(null)
+                } else {
+                    AndroidSchedulers.mainThread().scheduleDirect {
+                        v.setOnClickListener(null)
+                    }
+                }
+            }
+        }
+
+        override fun isDisposed(): Boolean = isDisposable.get()
+    }
+}
+```
+
+## 4、辅助类Retrofit
+
+``` kotlin
+package com.abala.rx.api
+
+import com.abala.rx.bean.ProjectList
+import com.abala.rx.bean.ProjectTree
+import io.reactivex.Observable
+import retrofit2.http.GET
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface NetApi {
+
+    // IO 耗时操作
+    @GET("project/tree/json")
+    fun getProjectTree(): Observable<ProjectTree>
+
+    // IO 耗时操作
+    /**
+     * 请求接口 project/list/1/json/?cid=294
+     * 两个变量 1 和 294
+     * 第一个变量定义{pageIndex} 接口参数 @Path("pageIndex") pageIndex: Int
+     * 第二个变量接口参数 @Query("cid") cid: Int
+     */
+    @GET("project/list/{pageIndex}/json")
+    fun getProjectList(
+        @Path("pageIndex") pageIndex: Int,
+        @Query("cid") cid: Int
+    ): Observable<ProjectList>
+}
+
+package com.abala.rx.net
+
+import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.google.gson.Gson
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+object NetUtil {
+    
+    private const val TIME_OUT_IN_MS = 10000L
+    private const val HOST = "https://xxx/"
+    var baseUrl = HOST
+    fun buildRetrofit(): Retrofit {
+        val client = OkHttpClient
+            .Builder()
+            .addNetworkInterceptor(StethoInterceptor())
+            .connectTimeout(TIME_OUT_IN_MS, TimeUnit.MILLISECONDS)
+            .readTimeout(TIME_OUT_IN_MS, TimeUnit.MILLISECONDS)
+            .writeTimeout(TIME_OUT_IN_MS, TimeUnit.MILLISECONDS)
+            .build()//OkHttp客户端配置
+        return Retrofit
+            .Builder()
+            .baseUrl(baseUrl)
+            .client(client)//OkHttp客户端
+            .addConverterFactory(GsonConverterFactory.create(Gson()))//json解析工具
+            .addCallAdapterFactory(RxJava2CallAdapterFactory.create())//RxJava处理工具
+            .build()
+    }
+}
+
+```
