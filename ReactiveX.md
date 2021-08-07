@@ -204,7 +204,7 @@ class ImageActivity : AppCompatActivity() {
 }
 ```
 
-## 2、进阶操作
+## 2、进阶操作 flatMap throttleFirst create
 
 ``` kotlin
 
@@ -499,5 +499,59 @@ object NetUtil {
             .build()
     }
 }
+
+```
+
+## 5、多api连续请求 操作符：doOnNext
+
+``` kotlin
+    //多api连续请求，比如注册并登录业务
+    fun regAndLogin() {
+        val api = NetUtil
+            .buildRetrofit()
+            .create(LoginApi::class.java)
+
+        api.reg(RegRequest())//请求注册
+            .subscribeOn(Schedulers.io())//给上面分配异步线程
+            .observeOn(AndroidSchedulers.mainThread())//给下面分配UI线程
+            .doOnNext {//更新注册结果的UI
+            }
+            .observeOn(Schedulers.io())//给下面分配异步线程
+            .flatMap {//请求登录
+                api.login(LoginRequest())
+            }
+            .observeOn(AndroidSchedulers.mainThread())//给下面分配UI线程
+            .subscribe(object : Observer<LoginResponse> {
+                override fun onSubscribe(d: Disposable) {//更新开始注册UI
+
+                }
+
+                override fun onNext(t: LoginResponse) {//更新开始登录UI
+                }
+
+                override fun onError(e: Throwable) {
+                }
+
+                override fun onComplete() {//结束
+                }
+
+            })
+    }
+
+package com.abala.rx.api
+
+import io.reactivex.Observable
+import retrofit2.http.Body
+
+interface LoginApi {
+    fun reg(@Body request: RegRequest): Observable<RegResponse>
+    fun login(@Body request: LoginRequest): Observable<LoginResponse>
+}
+
+class RegRequest {}
+class RegResponse {}
+class LoginRequest {}
+class LoginResponse {}
+
 
 ```
