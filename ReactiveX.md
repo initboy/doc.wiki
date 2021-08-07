@@ -342,7 +342,7 @@ class RxActivity : AppCompatActivity() {
     private fun onClickOpCustom(v: View) {
         Log.i(TAG, "onClickOpCustom $v")
         val d = ObservableClick.click(v)
-            .throttleFirst(1, TimeUnit.SECONDS)
+            .throttleFirst(1, TimeUnit.SECONDS)//1秒之内的点击操作只向下发送一次
             .map { 123 }
             .subscribe(object : Observer<Any> {
                 override fun onSubscribe(d: Disposable) {
