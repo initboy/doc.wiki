@@ -167,7 +167,7 @@ fun useReadRandomAccessFile() {
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
-fun copyViaChannel(src: String, dest: String) {//通过频道拷贝
+fun copyViaChannel(src: String, dest: String) {//通过通道拷贝
     val begin = Instant.now() //系统时钟当前时刻
     var srcFile: RandomAccessFile? = null
     var destFile: RandomAccessFile? = null
@@ -197,7 +197,7 @@ fun copyViaChannel(src: String, dest: String) {//通过频道拷贝
 
 
 @RequiresApi(Build.VERSION_CODES.O)
-fun copyViaStream(src: String, dest: String) {//通过频道拷贝
+fun copyViaStream(src: String, dest: String) {//通过流拷贝
     val begin = Instant.now() //系统时钟当前时刻
     var srcFile: FileInputStream? = null
     var destFile: FileOutputStream? = null
