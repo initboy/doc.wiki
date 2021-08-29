@@ -1,5 +1,5 @@
 # 一、缘起
-用于在ubuntu中的终端git操作
+用于在ubuntu中的终端git操作。[教程](http://www.hechaku.com/git/git_showmingling.html)
 
 # 二、命令
 
@@ -8,4 +8,7 @@
 - 本地分支 git branch
 - 远程分支 git branch -r
 - 当前分支状态 git status
+- 远程仓库 git remote show
+- 显示N个对象(blobs，树，标签和提交) git show
+
 
