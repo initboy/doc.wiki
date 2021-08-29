@@ -12,6 +12,11 @@
 - 远程仓库 git remote show
 - 显示N个对象(blobs，树，标签和提交) git show 按q退出
 - 提交日志 git log 按q退出
+- 提交内容差异与次数 git log -p -2
+- 提交日志带统计 git log --stat
+- 提交日志一行显示 git log --pretty=oneline/short/full/fuller
+- 提交日志定制显示 git log --pretty=format:"%h - %an , %ar : %s"
+- 提交日志定制带图提示 git log --pretty=format:"%h - %an , %ar : %s" --graph
 - 配置 git config --list
 
 ## 操作
@@ -19,6 +24,13 @@
 - 初始化本地仓库 打开工程目录 git init
 - 添加文件到下一次提交中，添加目录会递归遍历目录下所有文件,如果新增的文件没有提交，又做了修改，需要重新add. git add data.txt
 - 提交 git commit -m 'init repos data txt'
+- 跳过暂存直接提交 git commit -a -m 'jump stag option.'
+- 比较没有暂存的修改 git diff git diff --cached/staged
+- 移除 git rm data.txt
+- 强制移除，不可恢复 git rm -f data.txt
+- 移除缓存区 git rm --cached data.txt
+- 移除一个目录下的txt文件 git rm b/\*.txt
+- 重命名文件 git mv ca.txt cat.kt
 - 忽略 
 ```
 # 忽略.a后缀的文件
