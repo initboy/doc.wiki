@@ -1,6 +1,7 @@
 # 一、缘起
 用于在ubuntu中的终端git操作。[教程](http://www.hechaku.com/git/git_showmingling.html)
 
+![原理架构图](http://www.hechaku.com/uploads/allimg/c171030/150933564P20-5L34.jpg)
 # 二、命令
 
 ## 查询
