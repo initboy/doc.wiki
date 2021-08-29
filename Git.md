@@ -31,6 +31,8 @@
 - 移除缓存区 git rm --cached data.txt
 - 移除一个目录下的txt文件 git rm b/\*.txt
 - 重命名文件 git mv ca.txt cat.kt
+- 最后一笔提交追加修改不改日志 git commit --amend --no-edit
+- 最后一笔修改提交日志 windows git commit --amend 然后输入i ，修改完成后，esc -> :wq 保存退出
 - 忽略 
 ```
 # 忽略.a后缀的文件
