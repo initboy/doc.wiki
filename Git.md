@@ -10,6 +10,7 @@
 - 远程分支 git branch -r
 - 当前分支状态 git status / git status -s
 - 远程仓库 git remote show
+- 远程仓库简称及URL git remote -v
 - 显示N个对象(blobs，树，标签和提交) git show 按q退出
 - 提交日志 git log 按q退出
 - 提交内容差异与次数 git log -p -2
@@ -33,6 +34,15 @@
 - 重命名文件 git mv ca.txt cat.kt
 - 最后一笔提交追加修改不改日志 git commit --amend --no-edit
 - 最后一笔修改提交日志 windows git commit --amend 然后输入i ，修改完成后，esc -> :wq 保存退出
+- 撤消暂存区某文件的修改 git reset HEAD data.txt
+- 清理某个文件的修改，恢复到上次提交时的内容 git checkout -- data.txt
+- 添加新的远程仓库 git remote add name url
+- 重命名远程仓库 git remote rename old_name new_name
+- 移除远程仓库 git remote rm name
+- 抓取远程仓库本地没有的数据但不会合并到本地 git fetch remote_repos_name
+- 抓取远程仓库文件并尝试合并到本地当前分支 git pull
+- 推送提交到远程仓库 git push remote_name local_name
+
 - 忽略 
 ```
 # 忽略.a后缀的文件
