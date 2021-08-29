@@ -10,6 +10,9 @@
 - 远程分支 git branch -r
 - 当前分支状态 git status
 - 远程仓库 git remote show
-- 显示N个对象(blobs，树，标签和提交) git show
+- 显示N个对象(blobs，树，标签和提交) git show 按q退出
+- 提交日志 git log 按q退出
+- 配置 git config --list
+
 
 
