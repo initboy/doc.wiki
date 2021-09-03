@@ -33,6 +33,13 @@
 ## 搜索
 - find /home -name work.txt 搜索指定目录下指定名称的文件
 
+## 查看文件内容
+- cat tmp.log 显示文件全部内容
+- head tmp.log 显示文件头部信息
+- tail tmp.log 显示文件尾部信息
+- more -ds -10 /keyword tmp.log 按页显示文件内容 可搜索
+- **less -mN tmp.log** 可上下滚动显示文件内容 输入/keyword 可搜索  
+
 ## 符号连接
 
 - touch tmp.log 创建文本文件
