@@ -24,4 +24,9 @@
   - usr 任意的文件
   - var 长度可变的文件，例如日志文件。
 - pwd 当前目录
+- cd /etc 改变目录 Change Directory
+- which/whereis cd 工具的目录
+- file some.txt 文件的类型
+- ls -alh 列出当前目录下的文件信息 a 所有 l 详细信息 h 合适的单位
+- ls /home -l 列出指定目录下的文件信息
 
