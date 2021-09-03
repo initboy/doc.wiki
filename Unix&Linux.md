@@ -33,6 +33,19 @@
 ## 搜索
 - find /home -name work.txt 搜索指定目录下指定名称的文件
 
+## 符号连接
+
+- touch tmp.log 创建文本文件
+- echo "content" > tmp.log 覆盖文件内容
+- echo "append text" >> tmp.log 追加文件内容
+- cat tmp.log 打印全部文件内容
+- ln tmp.log hard.log 创建tmp.log的硬连接
+- ln -s tmp.log soft.log 创建tmp.log的软连接
+> 写入tmp.log soft.log hard.log的内容 打开三个文件都是相同的内容
+- rm tmp.log 删除源文件 
+> 软连接soft.log 将失效，无法再查看到内容，而hard.log硬连接依然可以查看内容
+
+
 ## 文件权限
 - drwxr-xr-x
 > 第1位指文件类型：-bcdlps
