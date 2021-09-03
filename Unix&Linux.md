@@ -44,8 +44,9 @@
 > 写入tmp.log soft.log hard.log的内容 打开三个文件都是相同的内容
 - rm tmp.log 删除源文件 
 > 软连接soft.log 将失效，无法再查看到内容，而hard.log硬连接依然可以查看内容
-- rm -rf ./soft.log 删除软连接，不删除其内容
-- rm -rf ./soft.log/ 删除软连接，同时删除其内容
+- rm -rf soft.log 删除软连接文件
+- rm -rf ./soft.log 删除软连接目录，不删除其内容
+- rm -rf ./soft.log/ 删除软连接目录，同时删除其内容
 
 
 ## 文件权限
