@@ -38,7 +38,8 @@
 - head tmp.log 显示文件头部信息
 - tail tmp.log 显示文件尾部信息
 - more -ds -10 /keyword tmp.log 按页显示文件内容 可搜索
-- **less -mN tmp.log** 可上下滚动显示文件内容 输入/keyword 可搜索  
+- **less -mN tmp.log** 可上下滚动显示文件内容 
+> 输入/keyword 可搜索  按u 上飜半页 d下翻半页 n下一个 鼠标流动内容
 
 ## 符号连接
 
