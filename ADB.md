@@ -15,6 +15,12 @@
 - pm list packages -f apk路径
 - pm list packages -3 "qq" 搜索引号内容的包名信息
 
+### 进程信息
+- adb shell ps 所有进程信息
+- adb shell ps|grep "qq" 搜索引号内容的进程信息
+
 ## 操作
 ### adb install apk_path 安装应用
 ### adb uninstall package_name 卸载应用
+### adb shell kill -9 pid 杀进程号pid的进程
+### adb shell am force-stop package_name 杀包名package_name的所有进程
