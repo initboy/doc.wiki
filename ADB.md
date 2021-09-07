@@ -1,5 +1,5 @@
 # 一、缘起
-> 通过adb调用应用，查看系统信息
+> 通过adb调试应用，查看系统信息
 
 # 二、命令
 
@@ -14,3 +14,7 @@
 - pm list packages -u 未安装（待定）
 - pm list packages -f apk路径
 - pm list packages -3 "qq" 搜索引号内容的包名信息
+
+## 操作
+### adb install apk_path 安装应用
+### adb uninstall package_name 卸载应用
