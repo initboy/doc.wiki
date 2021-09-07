@@ -1,0 +1,16 @@
+# 一、缘起
+> 通过adb调用应用，查看系统信息
+
+# 二、命令
+
+## 查询
+
+### adb shell pm 安装包信息
+- pm list packages 所有包
+- pm list packages -d 禁用包
+- pm list packages -e 启用包
+- pm list packages -3 第三方包
+- pm list packages -i 安装源
+- pm list packages -u 未安装（待定）
+- pm list packages -f apk路径
+- pm list packages -3 "qq" 搜索引号内容的包名信息
