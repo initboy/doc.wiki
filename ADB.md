@@ -4,7 +4,7 @@
 # 二、命令
 
 ## 查询
-
+### adb shell am monitor 正在运行的包信息 按q退出
 ### adb shell pm 安装包信息
 - pm list packages 所有包
 - pm list packages -d 禁用包
