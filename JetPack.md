@@ -53,6 +53,7 @@ dependencies {
     testImplementation 'junit:junit:4.+'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
+    //com.android.databinding:compiler已被弃用，改为androidx.databinding:databinding-compiler 其版本号与classpath "com.android.tools.build:gradle:4.2.2"保持一致
     kapt "com.android.databinding:compiler:2.3.0"
 }
 ```
@@ -217,6 +218,10 @@ class PalaceViewModel {
 
     init {
         checkerboard = Checkerboard()
+    }
+
+    fun clickView(v:View?){
+        //在xml的调用方式为android:onClick="@{viewModel::clickView}"
     }
 
     fun onResetClick() {
