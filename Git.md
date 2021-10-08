@@ -43,6 +43,10 @@
 - 抓取远程仓库文件并尝试合并到本地当前分支 git pull
 - 推送提交到远程仓库 git push remote_name local_name
 
+## 追加
+- git add *
+- git commit --amend
+
 - 忽略 
 ```
 # 忽略.a后缀的文件
