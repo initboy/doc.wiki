@@ -83,5 +83,5 @@
   - 1 执行权限
   - 2 写权限
   - 4 读权限
-
+- folder sudo chmod -R 777 apps
 
