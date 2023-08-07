@@ -1,6 +1,7 @@
 #  一、缘起
 > 使用命令行操作 Linux 文件系统
-> Ubuntu 20.04  https://blog.csdn.net/wowocpp/article/details/118993286
+
+> Ubuntu 20.04  安装AS https://blog.csdn.net/wowocpp/article/details/118993286
 # 二、常用命令
 
 ## 查询
