@@ -10,3 +10,6 @@
 
 ## 5、性能优化
 
+## 6、LLM Plugin
+Bito
+https://www.jianshu.com/p/0255f434c339
